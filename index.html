@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital SAT Math — Homework & Quiz Portal | Eng. Mahmoud Naguib</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .watermark-wrap { position: relative; overflow: hidden; }
+    .watermark-overlay {
+      position: absolute; inset: -40%; pointer-events: none; user-select: none; z-index: 10;
+      opacity: 0.055; transform: rotate(-28deg);
+      background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 90px, transparent 90px
+      );
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 60px 40px; align-content: center;
+      font-weight: 800; font-size: 16px; letter-spacing: 0.04em; color: #0f2942; text-align: center;
+    }
+    .option-card { transition: all 0.14s ease; }
+    .option-card.eliminated { opacity: 0.42; text-decoration: line-through; }
+    .option-card.selected { border-color: #0f2942; background: #eff6ff; box-shadow: 0 0 0 2px rgba(15,41,66,0.18); }
+    .btn-navy { background: #0f2942; color: #fff; }
+    .btn-navy:hover { background: #163a5c; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="bg-[#0f2942] text-white shadow-sm sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="homeBtn" class="hidden p-1.5 rounded-lg hover:bg-white/10" title="Back to Portal Home">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <div class="text-xs uppercase tracking-wider text-sky-200 font-semibold">Digital SAT Math • by Eng. Mahmoud Naguib</div>
+          <h1 id="headerTitle" class="text-sm sm:text-base font-bold truncate">Homework &amp; Quiz Portal</h1>
+        </div>
+      </div>
+
+      <div id="headerTools" class="hidden items-center gap-2 shrink-0">
+        <button id="desmosBtn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="line-chart" class="w-4 h-4"></i><span class="hidden sm:inline">Desmos</span>
+        </button>
+        <button id="refBtn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i><span class="hidden sm:inline">Reference</span>
+        </button>
+        <span id="studentBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-xs">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i><span id="studentBadgeText"></span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. LOGIN VIEW -->
+    <section id="loginView" class="max-w-md mx-auto mt-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-[#0f2942] px-6 py-5 text-white">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sky-200">Student Sign-In</p>
+          <h2 id="loginHeading" class="text-xl font-bold mt-1">Homework &amp; Quiz Portal</h2>
+          <p id="loginSub" class="text-xs text-slate-200 mt-1">Enter your Google Classroom Gmail and Student PIN to continue.</p>
+        </div>
+        <form id="loginForm" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+            <input id="loginName" type="text" required placeholder="e.g. Ahmed Hassan"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#0f2942]/30 focus:border-[#0f2942] outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Classroom Gmail <span class="text-red-500">*</span></label>
+            <input id="loginEmail" type="email" required placeholder="yourname@gmail.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#0f2942]/30 focus:border-[#0f2942] outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Student PIN <span class="text-red-500">*</span></label>
+            <input id="loginPin" type="password" required placeholder="Enter your PIN"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#0f2942]/30 focus:border-[#0f2942] outline-none" />
+          </div>
+          <div id="loginError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+          <button id="loginSubmitBtn" type="submit"
+            class="w-full py-2.5 rounded-xl btn-navy font-semibold text-sm flex items-center justify-center gap-2 shadow-sm">
+            <span>Sign In</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">
+            Remember: after submitting answers here, upload your handwritten steps / Desmos screenshots on <strong>Google Classroom</strong>.
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. CATALOG VIEW (All Units / Assignments) -->
+    <section id="catalogView" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Your Assignments</h2>
+          <p class="text-sm text-slate-500">Select a homework or quiz to solve or review after the deadline.</p>
+        </div>
+        <select id="unitFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+          <option value="ALL">All Units</option>
+        </select>
+      </div>
+      <div id="catalogGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. PREVIOUS SUBMISSION / LOCK GATE VIEW -->
+    <section id="statusView" class="hidden max-w-2xl mx-auto mt-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="statusBadge" class="inline-block px-2.5 py-1 rounded-full text-xs font-bold mb-2"></span>
+            <h2 id="statusTitle" class="text-xl font-bold text-slate-900"></h2>
+            <p id="statusMeta" class="text-sm text-slate-500 mt-1"></p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500 font-semibold">Latest Score</div>
+            <div id="statusScore" class="text-2xl font-extrabold text-[#0f2942]"></div>
+          </div>
+        </div>
+
+        <div id="statusWrongBox" class="rounded-xl p-4 border text-sm"></div>
+        <div id="statusLockNote" class="rounded-xl p-4 border text-sm flex items-start gap-2.5"></div>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button id="reviewBtn" class="px-5 py-2.5 rounded-xl btn-navy font-semibold text-sm flex items-center gap-2">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span id="reviewBtnText">View My Submission</span>
+          </button>
+          <button id="retakeBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Start New Attempt</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ASSIGNMENT WORKSPACE -->
+    <section id="workspaceView" class="hidden space-y-4">
+      <!-- Progress Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span id="qCounterBadge" class="px-3 py-1 rounded-lg bg-[#0f2942] text-white text-xs font-bold">Question 1</span>
+          <span id="qTypeBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"></span>
+          <span id="qSourceBadge" class="text-xs text-slate-400 font-mono"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="flagBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-amber-50">
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i><span>Mark for Review</span>
+          </button>
+          <button id="zoomOutBtn" class="p-1.5 rounded-lg border border-slate-300 hover:bg-slate-50" title="Zoom Out">
+            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+          </button>
+          <button id="zoomInBtn" class="p-1.5 rounded-lg border border-slate-300 hover:bg-slate-50" title="Zoom In">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+          <button id="navOpenBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50">
+            <i data-lucide="grid" class="w-3.5 h-3.5"></i><span id="answeredCountText">0/0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5 items-start">
+        <!-- Question Image Panel -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="watermark-wrap rounded-xl bg-white border border-slate-100 flex items-center justify-center min-h-[260px] p-2">
+            <div class="watermark-overlay" id="watermarkLayer"></div>
+            <img id="questionImg" alt="Question" class="max-w-full h-auto object-contain transition-transform origin-top" />
+            <div id="imgFallback" class="hidden text-center py-12 px-4 text-slate-400 text-sm">
+              Question image not linked yet. Run <code>setupUnit1Complete()</code> in Google Apps Script to export images.
+            </div>
+          </div>
+        </div>
+
+        <!-- Answer Panel -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Your Answer</h3>
+            <button id="elimToggleBtn" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">
+              ABC Eliminator: Off
+            </button>
+          </div>
+
+          <!-- MCQ Options -->
+          <div id="mcqArea" class="space-y-2.5"></div>
+
+          <!-- SPR Input -->
+          <div id="sprArea" class="hidden space-y-3">
+            <input id="sprInput" type="text" placeholder="Enter your answer (e.g. 21/4 or 5.25)"
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-base font-semibold tracking-wide focus:border-[#0f2942] outline-none" />
+            <div class="flex justify-between text-xs text-slate-500">
+              <span id="sprPreview">Answer preview: —</span>
+              <span id="sprCharCount">0 / 5 chars</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+              <div class="font-bold text-slate-800">Student-Produced Response (SPR) Directions</div>
+              <div>• Enter only <strong>one</strong> valid answer.</div>
+              <div>• Max <strong>5 characters</strong> for positive answers; max <strong>6 characters</strong> for negative (including <code>-</code>).</div>
+              <div>• Fractions like <code>3/4</code> are allowed; if a fraction doesn't fit, enter the decimal rounded or truncated at the 4th digit.</div>
+              <div>• Do <strong>not</strong> use mixed numbers (e.g. write <code>7/2</code> or <code>3.5</code>, not <code>3 1/2</code>), and omit <code>$</code>, <code>,</code>, or <code>%</code>.</div>
+            </div>
+          </div>
+
+          <!-- Navigation -->
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button id="prevBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold">Previous</button>
+            <button id="nextBtn" class="px-5 py-2.5 rounded-xl btn-navy text-sm font-semibold">Next</button>
+            <button id="finishBtn" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Submit Answers</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RESULTS VIEW (After Submit) -->
+    <section id="resultsView" class="hidden max-w-2xl mx-auto mt-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+        <div class="bg-[#0f2942] px-6 py-5 text-white">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sky-200">Submitted to Eng. Mahmoud Naguib</p>
+          <h2 id="resTitle" class="text-xl font-bold mt-1"></h2>
+          <p id="resStudent" class="text-xs text-slate-200 mt-1"></p>
+        </div>
+        <div class="p-6 space-y-5">
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">Score</div>
+              <div id="resScore" class="text-2xl font-extrabold text-[#0f2942] mt-0.5"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">Accuracy</div>
+              <div id="resAcc" class="text-2xl font-extrabold text-[#0f2942] mt-0.5"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">Attempt</div>
+              <div id="resAttempt" class="text-2xl font-extrabold text-[#0f2942] mt-0.5"></div>
+            </div>
+          </div>
+
+          <div id="resWrongBox" class="rounded-xl p-4 border text-sm"></div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+            <strong>Next step (required):</strong> Go back to <strong>Google Classroom</strong>, upload clear photos of your handwritten steps and Desmos screenshots, and click <strong>Turn In</strong> before the deadline.
+          </div>
+
+          <div id="resUnlockBox" class="rounded-xl p-4 border text-sm"></div>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="resReviewBtn" class="px-5 py-2.5 rounded-xl btn-navy text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="eye" class="w-4 h-4"></i><span>Review Submission</span>
+            </button>
+            <button id="resHomeBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-50">
+              Back to Assignments
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. REVIEW & SOLUTIONS VIEW -->
+    <section id="reviewView" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <h2 id="revTitle" class="text-lg font-bold text-slate-900"></h2>
+          <p id="revSub" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Print / Save PDF</span>
+          </button>
+          <button id="revBackBtn" class="px-3.5 py-2 rounded-xl btn-navy text-xs font-semibold">Done</button>
+        </div>
+      </div>
+      <div id="reviewList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- NAVIGATOR MODAL -->
+  <div id="navModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Question Navigator</h3>
+        <button id="navCloseBtn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="navGrid" class="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-72 overflow-y-auto"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+        <span>Blue = Answered • Amber = Flagged • White = Unanswered</span>
+        <button id="navSubmitBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESMOS MODAL -->
+  <div id="desmosModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-4xl w-full h-[80vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="bg-[#0f2942] text-white px-4 py-3 flex items-center justify-between">
+        <span class="font-bold text-sm">Desmos Graphing Calculator (SAT Version)</span>
+        <button id="desmosCloseBtn" class="p-1 rounded hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <iframe src="https://www.desmos.com/testing/collegeboard/graphing" class="w-full flex-1 border-0"></iframe>
+    </div>
+  </div>
+
+  <!-- REFERENCE SHEET MODAL -->
+  <div id="refModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-3 shadow-xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">SAT Math Reference Formulas</h3>
+        <button id="refCloseBtn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 text-xs text-slate-700">
+        <div class="p-3 bg-slate-50 rounded-xl border"><strong>Circle:</strong> A = πr², C = 2πr</div>
+        <div class="p-3 bg-slate-50 rounded-xl border"><strong>Rectangle / Triangle:</strong> A = lw, A = ½bh</div>
+        <div class="p-3 bg-slate-50 rounded-xl border"><strong>Pythagorean:</strong> c² = a² + b²</div>
+        <div class="p-3 bg-slate-50 rounded-xl border"><strong>Special Triangles:</strong> 30-60-90 (x, x√3, 2x) • 45-45-90 (s, s, s√2)</div>
+        <div class="p-3 bg-slate-50 rounded-xl border"><strong>Volumes:</strong> Box = lwh, Cylinder = πr²h, Sphere = (4/3)πr³, Cone = (1/3)πr²h, Pyramid = (1/3)lwh</div>
+        <div class="p-3 bg-slate-50 rounded-xl border"><strong>Degrees:</strong> Circle = 360° (2π rad) • Triangle = 180°</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLUTION IMAGE MODAL -->
+  <div id="solModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-[#0f2942] text-white px-4 py-3 flex items-center justify-between gap-2">
+        <span id="solModalTitle" class="font-bold text-sm truncate">Solution</span>
+        <div class="flex items-center gap-2">
+          <a id="solExternalLink" target="_blank" rel="noopener" class="text-xs underline text-sky-200 hidden">Open in Drive</a>
+          <button id="solCloseBtn" class="p-1 rounded hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 watermark-wrap flex items-center justify-center bg-slate-50">
+        <div class="watermark-overlay" id="solWatermark"></div>
+        <img id="solModalImg" class="max-w-full h-auto rounded-lg shadow-sm" alt="Worked Solution" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Paste your deployed MasterHomeworkPortal.gs Web App URL
+    // =========================================================================
+    const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwLk3gmrluJgip_eEJJSt7DWiSOapbfQSY_cB6hL45L8fXQzSV5sbAkoDE4OlSqkuY/exec';
+
+    // State
+    let student = null;       // { name, email, pin }
+    let catalog = [];
+    let currentAssignment = null;
+    let questions = [];
+    let prevSub = null;
+    let lastResult = null;
+    let answers = {};         // { Q1: 'B', Q2: '5.25', ... }
+    let eliminated = {};      // { Q1: Set(['A']) }
+    let flagged = new Set();
+    let elimMode = false;
+    let qIndex = 0;
+    let zoomScale = 1;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const deepId = urlParams.get('id') || '';
+
+    const $ = id => document.getElementById(id);
+
+    function buildWatermark(el) {
+      el.innerHTML = Array.from({ length: 24 }, () => '<div>by Eng. Mahmoud Naguib</div>').join('');
+    }
+    buildWatermark($('watermarkLayer'));
+    buildWatermark($('solWatermark'));
+
+    function showView(viewId) {
+      ['loginView', 'catalogView', 'statusView', 'workspaceView', 'resultsView', 'reviewView'].forEach(v => {
+        $(v).classList.toggle('hidden', v !== viewId);
+      });
+      const loggedIn = !!student;
+      $('headerTools').classList.toggle('hidden', !loggedIn);
+      $('headerTools').classList.toggle('flex', loggedIn);
+      $('homeBtn').classList.toggle('hidden', !loggedIn || viewId === 'catalogView');
+      lucide.createIcons();
+    }
+
+    // Login
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginError').classList.add('hidden');
+      const name = $('loginName').value.trim();
+      const email = $('loginEmail').value.trim().toLowerCase();
+      const pin = $('loginPin').value.trim();
+      const btn = $('loginSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Verifying...</span>';
+
+      try {
+        if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL.startsWith('PASTE_')) {
+          throw new Error('Backend URL not configured yet. Deploy MasterHomeworkPortal.gs and paste its Web App URL into SHEET_WEBAPP_URL.');
+        }
+
+        const query = deepId
+          ? `${SHEET_WEBAPP_URL}?id=${encodeURIComponent(deepId)}&email=${encodeURIComponent(email)}&pin=${encodeURIComponent(pin)}`
+          : `${SHEET_WEBAPP_URL}?action=verify&email=${encodeURIComponent(email)}&pin=${encodeURIComponent(pin)}`;
+
+        const res = await fetch(query);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Verification failed.');
+
+        student = { name: name || data.student.name, email, pin };
+        $('studentBadgeText').textContent = student.name;
+
+        if (deepId && data.assignment) {
+          handleLoadedAssignment(data);
+        } else {
+          catalog = data.assignments || [];
+          renderCatalog();
+          showView('catalogView');
+        }
+      } catch (err) {
+        $('loginError').textContent = err.message;
+        $('loginError').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Sign In</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        lucide.createIcons();
+      }
+    });
+
+    async function loadAssignmentById(id) {
+      try {
+        const res = await fetch(`${SHEET_WEBAPP_URL}?id=${encodeURIComponent(id)}&email=${encodeURIComponent(student.email)}&pin=${encodeURIComponent(student.pin)}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Could not load assignment.');
+        handleLoadedAssignment(data);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function handleLoadedAssignment(data) {
+      currentAssignment = data.assignment;
+      questions = data.questions || [];
+      prevSub = data.previousSubmission || null;
+      lastResult = null;
+      answers = {};
+      eliminated = {};
+      flagged = new Set();
+      qIndex = 0;
+      $('headerTitle').textContent = currentAssignment.title;
+
+      if (prevSub) {
+        renderStatusView();
+        showView('statusView');
+      } else {
+        renderQuestion();
+        showView('workspaceView');
+      }
+    }
+
+    function renderCatalog() {
+      $('headerTitle').textContent = 'Homework & Quiz Portal';
+      const units = [...new Set(catalog.map(a => a.unit).filter(Boolean))];
+      const sel = $('unitFilter');
+      sel.innerHTML = '<option value="ALL">All Units</option>' + units.map(u => `<option value="${u}">${u}</option>`).join('');
+      drawCatalogCards('ALL');
+      sel.onchange = () => drawCatalogCards(sel.value);
+    }
+
+    function drawCatalogCards(unitFilterVal) {
+      const list = unitFilterVal === 'ALL' ? catalog : catalog.filter(a => a.unit === unitFilterVal);
+      if (!list.length) {
+        $('catalogGrid').innerHTML = `<div class="col-span-full bg-white rounded-2xl border p-8 text-center text-slate-500 text-sm">No assignments found yet. Run <code>setupUnit1Complete()</code> in Google Apps Script.</div>`;
+        return;
+      }
+      $('catalogGrid').innerHTML = list.map(a => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${a.type === 'Quiz' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800'}">${a.type}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${a.unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${a.unlocked ? 'Solutions Unlocked' : 'Locked until Deadline'}
+              </span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">${a.title}</h3>
+            <p class="text-xs text-slate-500 mt-1">${a.unit} • ${a.totalQs} Questions</p>
+            <p class="text-[11px] text-slate-400 mt-1">Deadline: ${a.deadline}</p>
+          </div>
+          <button onclick="loadAssignmentById('${a.id}')" class="w-full py-2 rounded-xl btn-navy text-xs font-semibold">
+            ${a.unlocked ? 'Open / Review Solutions' : 'Open Assignment'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderStatusView() {
+      const unlocked = currentAssignment.unlocked;
+      $('statusBadge').className = `inline-block px-2.5 py-1 rounded-full text-xs font-bold mb-2 ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      $('statusBadge').textContent = unlocked ? 'Deadline Passed — Solutions Unlocked' : 'Submitted — Solutions Locked';
+      $('statusTitle').textContent = currentAssignment.title;
+      $('statusMeta').textContent = `Attempt #${prevSub.attempt} • ${prevSub.totalQs} Questions • Deadline: ${currentAssignment.deadline}`;
+      $('statusScore').textContent = `${prevSub.correct}/${prevSub.totalQs} (${prevSub.accuracy})`;
+
+      const wrong = prevSub.incorrectQs || [];
+      $('statusWrongBox').className = `rounded-xl p-4 border text-sm ${wrong.length ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`;
+      $('statusWrongBox').innerHTML = wrong.length
+        ? `<strong>Wrong Question Numbers (${wrong.length}):</strong> ${wrong.join(', ')}`
+        : `<strong>Perfect Score!</strong> Every question was answered correctly.`;
+
+      $('statusLockNote').className = `rounded-xl p-4 border text-sm flex items-start gap-2.5 ${unlocked ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-blue-50 border-blue-200 text-blue-900'}`;
+      $('statusLockNote').innerHTML = unlocked
+        ? `<i data-lucide="unlock" class="w-4 h-4 mt-0.5 shrink-0"></i><span>All correct answers and available step-by-step solutions are now unlocked. Click below to review every question.</span>`
+        : `<i data-lucide="lock" class="w-4 h-4 mt-0.5 shrink-0"></i><span>Correct answers and worked solutions stay hidden until <strong>${currentAssignment.deadline}</strong>. You can still inspect the answers you submitted.</span>`;
+
+      $('reviewBtnText').textContent = unlocked ? 'View Corrections & Solutions' : 'View My Submitted Answers';
+      $('retakeBtn').classList.toggle('hidden', unlocked);
+      lucide.createIcons();
+    }
+
+    // Question Workspace
+    function renderQuestion() {
+      const q = questions[qIndex];
+      if (!q) return;
+      const key = 'Q' + q.num;
+      $('qCounterBadge').textContent = `Question ${q.num} of ${questions.length}`;
+      $('qTypeBadge').textContent = q.type === 'MCQ' ? 'Multiple Choice' : 'Grid-In (SPR)';
+      $('qSourceBadge').textContent = q.source || '';
+      $('flagBtn').classList.toggle('bg-amber-100', flagged.has(q.num));
+      $('flagBtn').classList.toggle('border-amber-400', flagged.has(q.num));
+
+      const answeredCount = Object.values(answers).filter(v => String(v || '').trim() !== '').length;
+      $('answeredCountText').textContent = `${answeredCount}/${questions.length}`;
+
+      if (q.imageUrl) {
+        $('questionImg').src = q.imageUrl;
+        $('questionImg').classList.remove('hidden');
+        $('imgFallback').classList.add('hidden');
+        $('questionImg').style.transform = `scale(${zoomScale})`;
+      } else {
+        $('questionImg').classList.add('hidden');
+        $('imgFallback').classList.remove('hidden');
+      }
+
+      if (q.type === 'MCQ') {
+        $('mcqArea').classList.remove('hidden');
+        $('sprArea').classList.add('hidden');
+        $('elimToggleBtn').classList.remove('hidden');
+        const elimSet = eliminated[key] || new Set();
+        const opts = q.options && q.options.length ? q.options : ['A', 'B', 'C', 'D'];
+        $('mcqArea').innerHTML = opts.map((opt, idx) => {
+          const letter = 'ABCD'[idx];
+          const isSel = answers[key] === letter;
+          const isElim = elimSet.has(letter);
+          return `
+            <button type="button" onclick="selectMcq('${key}', '${letter}')"
+              class="option-card w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-[#0f2942]/50 flex items-center gap-3 ${isSel ? 'selected' : ''} ${isElim ? 'eliminated' : ''}">
+              <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 ${isSel ? 'bg-[#0f2942] border-[#0f2942] text-white' : 'border-slate-300 text-slate-700'}">${letter}</span>
+              <span class="text-sm font-medium text-slate-800">${opt.replace(/^[A-D]\.\s*/, '')}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        $('mcqArea').classList.add('hidden');
+        $('sprArea').classList.remove('hidden');
+        $('elimToggleBtn').classList.add('hidden');
+        $('sprInput').value = answers[key] || '';
+        updateSprMeta($('sprInput').value);
+      }
+
+      $('prevBtn').disabled = qIndex === 0;
+      $('prevBtn').classList.toggle('opacity-40', qIndex === 0);
+      const isLast = qIndex === questions.length - 1;
+      $('nextBtn').classList.toggle('hidden', isLast);
+      $('finishBtn').classList.toggle('hidden', !isLast);
+    }
+
+    function selectMcq(key, letter) {
+      if (elimMode) {
+        if (!eliminated[key]) eliminated[key] = new Set();
+        if (eliminated[key].has(letter)) eliminated[key].delete(letter);
+        else eliminated[key].add(letter);
+      } else {
+        answers[key] = letter;
+      }
+      renderQuestion();
+    }
+
+    function updateSprMeta(val) {
+      const clean = String(val || '').trim();
+      const maxLen = clean.startsWith('-') ? 6 : 5;
+      $('sprPreview').textContent = `Answer preview: ${clean || '—'}`;
+      $('sprCharCount').textContent = `${clean.length} / ${maxLen} chars`;
+      $('sprCharCount').className = clean.length > maxLen ? 'text-red-600 font-bold' : 'text-slate-500';
+    }
+
+    $('sprInput').addEventListener('input', (e) => {
+      const q = questions[qIndex];
+      if (!q) return;
+      answers['Q' + q.num] = e.target.value;
+      updateSprMeta(e.target.value);
+      const answeredCount = Object.values(answers).filter(v => String(v || '').trim() !== '').length;
+      $('answeredCountText').textContent = `${answeredCount}/${questions.length}`;
+    });
+
+    $('elimToggleBtn').addEventListener('click', () => {
+      elimMode = !elimMode;
+      $('elimToggleBtn').textContent = `ABC Eliminator: ${elimMode ? 'ON' : 'Off'}`;
+      $('elimToggleBtn').classList.toggle('bg-amber-100', elimMode);
+    });
+
+    $('flagBtn').addEventListener('click', () => {
+      const q = questions[qIndex];
+      if (flagged.has(q.num)) flagged.delete(q.num); else flagged.add(q.num);
+      renderQuestion();
+    });
+
+    $('zoomInBtn').addEventListener('click', () => { zoomScale = Math.min(2, zoomScale + 0.2); $('questionImg').style.transform = `scale(${zoomScale})`; });
+    $('zoomOutBtn').addEventListener('click', () => { zoomScale = Math.max(0.8, zoomScale - 0.2); $('questionImg').style.transform = `scale(${zoomScale})`; });
+
+    $('prevBtn').addEventListener('click', () => { if (qIndex > 0) { qIndex--; renderQuestion(); } });
+    $('nextBtn').addEventListener('click', () => { if (qIndex < questions.length - 1) { qIndex++; renderQuestion(); } });
+
+    $('navOpenBtn').addEventListener('click', () => {
+      $('navGrid').innerHTML = questions.map((q, idx) => {
+        const key = 'Q' + q.num;
+        const ans = String(answers[key] || '').trim() !== '';
+        const isFlag = flagged.has(q.num);
+        const cls = isFlag ? 'bg-amber-100 border-amber-400 text-amber-900' : (ans ? 'bg-[#0f2942] border-[#0f2942] text-white' : 'bg-white border-slate-300 text-slate-700');
+        return `<button onclick="jumpTo(${idx})" class="h-9 rounded-lg border text-xs font-bold ${cls}">${q.num}</button>`;
+      }).join('');
+      $('navModal').classList.remove('hidden');
+    });
+    $('navCloseBtn').addEventListener('click', () => $('navModal').classList.add('hidden'));
+    $('navSubmitBtn').addEventListener('click', () => { $('navModal').classList.add('hidden'); submitAssignment(); });
+    function jumpTo(idx) { qIndex = idx; $('navModal').classList.add('hidden'); renderQuestion(); }
+
+    $('finishBtn').addEventListener('click', submitAssignment);
+
+    async function submitAssignment() {
+      const unanswered = questions.filter(q => !String(answers['Q' + q.num] || '').trim()).map(q => q.num);
+      const msg = unanswered.length
+        ? `You still have ${unanswered.length} unanswered question(s) (Q${unanswered.slice(0, 6).join(', Q')}${unanswered.length > 6 ? '...' : ''}).\n\nSubmit to Eng. Mahmoud Naguib anyway?`
+        : `Ready to submit your answers for "${currentAssignment.title}" to Eng. Mahmoud Naguib?`;
+      if (!confirm(msg)) return;
+
+      $('finishBtn').disabled = true;
+      $('finishBtn').textContent = 'Submitting...';
+      try {
+        const res = await fetch(SHEET_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            assignmentId: currentAssignment.id,
+            studentName: student.name,
+            studentEmail: student.email,
+            classroomGmail: student.email,
+            pin: student.pin,
+            answers
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Submission failed.');
+
+        lastResult = data;
+        prevSub = { ...data, answers: { ...answers } };
+        renderResultsView();
+        showView('resultsView');
+      } catch (err) {
+        alert('Submission error: ' + err.message);
+      } finally {
+        $('finishBtn').disabled = false;
+        $('finishBtn').textContent = 'Submit Answers';
+      }
+    }
+
+    function renderResultsView() {
+      $('resTitle').textContent = currentAssignment.title;
+      $('resStudent').textContent = `${student.name} • ${student.email}`;
+      $('resScore').textContent = `${lastResult.correct}/${lastResult.totalQs}`;
+      $('resAcc').textContent = lastResult.accuracy;
+      $('resAttempt').textContent = `#${lastResult.attempt}`;
+
+      const wrong = lastResult.incorrectQs || [];
+      $('resWrongBox').className = `rounded-xl p-4 border text-sm ${wrong.length ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`;
+      $('resWrongBox').innerHTML = wrong.length
+        ? `<strong>Wrong Question Numbers (${wrong.length}):</strong> ${wrong.join(', ')}`
+        : `<strong>Perfect Score!</strong> No incorrect questions.`;
+
+      const unlocked = lastResult.unlocked;
+      $('resUnlockBox').className = `rounded-xl p-4 border text-sm ${unlocked ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-blue-50 border-blue-200 text-blue-900'}`;
+      $('resUnlockBox').innerHTML = unlocked
+        ? `<strong>Solutions are unlocked!</strong> Click "Review Submission" below to see every correct answer and worked solution.`
+        : `<strong>Solutions unlock after the deadline:</strong> ${lastResult.deadline}. A score report email has been sent to <strong>${student.email}</strong>—reopen the same link after the deadline to see all corrections and worked steps.`;
+    }
+
+    // Review & Solutions View
+    function openReview() {
+      const sub = prevSub || { answers: {} };
+      const unlocked = currentAssignment.unlocked;
+      const wrongSet = new Set(sub.incorrectQs || []);
+      $('revTitle').textContent = `${currentAssignment.title} — ${unlocked ? 'Corrections & Solutions' : 'Your Submitted Answers'}`;
+      $('revSub').textContent = `${student.name} (${student.email}) • Attempt #${sub.attempt || 1} • Score: ${sub.correct}/${sub.totalQs} (${sub.accuracy})`;
+
+      $('reviewList').innerHTML = questions.map(q => {
+        const key = 'Q' + q.num;
+        const userAns = String((sub.answers || {})[key] || '').trim() || '—';
+        const isWrong = wrongSet.has(key);
+        const badgeCls = isWrong ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800';
+        const solBtn = (unlocked && (q.solutionPreviewUrl || q.solutionUrl))
+          ? `<button onclick="openSolutionModal(${q.num})" class="px-3 py-1.5 rounded-lg bg-[#0f2942] text-white text-xs font-semibold hover:bg-[#163a5c]">View Solution</button>`
+          : '';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Q${q.num}</span>
+                <span class="text-xs text-slate-400 font-mono">${q.source || ''}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeCls}">${isWrong ? 'Incorrect' : 'Correct'}</span>
+              </div>
+              ${solBtn}
+            </div>
+            ${q.imageUrl ? `<div class="watermark-wrap rounded-xl border border-slate-100 p-2 bg-white"><div class="watermark-overlay"></div><img src="${q.imageUrl}" class="max-h-72 mx-auto object-contain" alt="Q${q.num}" /></div>` : ''}
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+              <div class="px-3.5 py-2 rounded-xl bg-slate-50 border"><strong>Your Answer:</strong> ${userAns}</div>
+              <div class="px-3.5 py-2 rounded-xl ${unlocked ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border text-slate-500'}">
+                <strong>Correct Answer:</strong> ${unlocked ? (q.answerText || '—') : 'Unlocks after deadline'}
+              </div>
+            </div>
+            ${unlocked && q.feedbackText ? `<div class="text-xs bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-900">${q.feedbackText}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      showView('reviewView');
+      // Add subtle watermarks to newly rendered review images
+      document.querySelectorAll('#reviewList .watermark-overlay').forEach(el => buildWatermark(el));
+    }
+
+    function openSolutionModal(qNum) {
+      const q = questions.find(x => x.num === qNum);
+      if (!q) return;
+      $('solModalTitle').textContent = `Q${q.num} Worked Solution (${q.source || ''}) — Answer: ${q.answerText || ''}`;
+      if (q.solutionPreviewUrl) {
+        $('solModalImg').src = q.solutionPreviewUrl;
+        $('solModalImg').classList.remove('hidden');
+      } else {
+        $('solModalImg').classList.add('hidden');
+      }
+      if (q.solutionUrl) {
+        $('solExternalLink').href = q.solutionUrl;
+        $('solExternalLink').classList.remove('hidden');
+      } else {
+        $('solExternalLink').classList.add('hidden');
+      }
+      $('solModal').classList.remove('hidden');
+    }
+
+    // Wire buttons
+    $('reviewBtn').addEventListener('click', openReview);
+    $('resReviewBtn').addEventListener('click', openReview);
+    $('retakeBtn').addEventListener('click', () => { answers = {}; flagged = new Set(); qIndex = 0; renderQuestion(); showView('workspaceView'); });
+    $('revBackBtn').addEventListener('click', () => { renderStatusView(); showView('statusView'); });
+    $('resHomeBtn').addEventListener('click', async () => {
+      if (!catalog.length) {
+        const res = await fetch(`${SHEET_WEBAPP_URL}?action=list`);
+        const d = await res.json();
+        catalog = d.assignments || [];
+      }
+      renderCatalog();
+      showView('catalogView');
+    });
+    $('homeBtn').addEventListener('click', () => $('resHomeBtn').click());
+
+    $('desmosBtn').addEventListener('click', () => $('desmosModal').classList.remove('hidden'));
+    $('desmosCloseBtn').addEventListener('click', () => $('desmosModal').classList.add('hidden'));
+    $('refBtn').addEventListener('click', () => $('refModal').classList.remove('hidden'));
+    $('refCloseBtn').addEventListener('click', () => $('refModal').classList.add('hidden'));
+    $('solCloseBtn').addEventListener('click', () => $('solModal').classList.add('hidden'));
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
